@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Reference — Workshop 7</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2230;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #f78166;
+      --accent4: #d2a8ff;
+      --tag-bg: #21262d;
+      --code-bg: #161b22;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    header a:hover { color: var(--accent); }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .file-badge {
+      margin-left: auto;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+    /* ── Markdown typography ── */
+    #content h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin: 2rem 0 1.25rem;
+    }
+    #content h1:first-child { margin-top: 0; }
+    #content h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.3rem;
+      margin: 2.5rem 0 1rem;
+    }
+    #content h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent4);
+      margin: 2rem 0 0.75rem;
+    }
+    #content h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 1.5rem 0 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    #content p {
+      margin: 0.75rem 0;
+      color: var(--text);
+    }
+    #content a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    #content a:hover { text-decoration: underline; }
+    #content strong { color: var(--text); font-weight: 600; }
+    #content em { color: var(--muted); font-style: italic; }
+    #content ul, #content ol {
+      margin: 0.75rem 0 0.75rem 1.5rem;
+    }
+    #content li { margin: 0.3rem 0; }
+    #content li > p { margin: 0.2rem 0; }
+    #content blockquote {
+      border-left: 3px solid var(--accent);
+      background: var(--tag-bg);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 4px 4px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    #content blockquote p { margin: 0; color: var(--muted); }
+    #content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    /* ── Code ── */
+    #content code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.82em;
+      color: var(--accent3);
+    }
+    #content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      position: relative;
+    }
+    #content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    /* ── Tables ── */
+    #content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #content thead th {
+      text-align: left;
+      padding: 0.65rem 1rem;
+      background: var(--tag-bg);
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+    #content tbody td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+    #content tbody tr:last-child td { border-bottom: none; }
+    #content tbody tr:hover td { background: var(--surface2); }
+    /* ── Mermaid ── */
+    .mermaid-wrapper {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid { max-width: 100%; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="workshop7-diagrams.html">&#8592; Back to Diagrams</a>
+  <h1>API Reference</h1>
+  <span class="file-badge">05-api-reference.md</span>
+</header>
+
+<main>
+  <div id="content"></div>
+</main>
+
+<script id="md-source" type="text/plain">
+# API Reference
+
+All endpoints are served by the **Backend** service on port **8083**, proxied through nginx at `/api/*`.
+
+Base URL (Docker): `http://localhost:3000/api`  
+Base URL (direct): `http://localhost:8083/api`
+
+---
+
+## Authentication
+
+### POST `/api/auth/login`
+
+Issues a JWT for valid credentials. This is the only public endpoint — no token required.
+
+**Request**
+```json
+{ "username": "student", "password": "admin123" }
+```
+
+**Response 200**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "username": "student",
+  "role": "student",
+  "expires_in": 86400
+}
+```
+
+**Response 400** — missing fields
+```json
+{ "error": "username and password required" }
+```
+
+**Response 401** — wrong credentials
+```json
+{ "error": "invalid credentials" }
+```
+
+**Response 502** — auth-server unreachable
+```json
+{ "error": "auth service unavailable" }
+```
+
+---
+
+## Protected Endpoints
+
+All endpoints below require `Authorization: Bearer <token>` header.  
+The backend verifies the JWT signature and expiry on every request.  
+**401** is returned for missing, invalid, or expired tokens.
+
+---
+
+### POST `/api/chat`
+
+Sends a query to the AI agent and returns a natural language answer.
+
+**Request**
+```json
+{ "query": "What Python courses are available for beginners?" }
+```
+
+**Response 200**
+```json
+{
+  "answer": "Here are the Python courses available for beginners...",
+  "intent": "course_search"
+}
+```
+
+`intent` values: `course_search` | `learning_path`
+
+**Response 400**
+```json
+{ "error": "query is required" }
+```
+
+**Response 500** — agent unreachable or processing failed
+```json
+{ "error": "agent unavailable" }
+```
+
+**curl example**
+```bash
+TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"student","password":"admin123"}' | jq -r .token)
+
+curl -X POST http://localhost:3000/api/chat \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"What courses cover RAG?"}'
+```
+
+---
+
+### GET `/api/courses`
+
+Returns up to 50 courses from the catalogue.
+
+**Response 200**
+```json
+{
+  "courses": [
+    {
+      "id": 1,
+      "title": "Introduction to MCP",
+      "description": "...",
+      "category": "AI/ML",
+      "difficulty": "beginner",
+      "duration_hours": 4.5,
+      "instructor": "Dr. Smith",
+      "tags": ["mcp", "ai", "tools"],
+      "prerequisites": []
+    }
+  ]
+}
+```
+
+---
+
+### GET `/api/courses/:id`
+
+Returns a single course by integer ID.
+
+**Response 200** — course object (same schema as above)
+
+**Response 400**
+```json
+{ "error": "invalid id" }
+```
+
+**Response 404**
+```json
+{ "error": "course not found" }
+```
+
+---
+
+### GET `/api/learning-paths`
+
+Returns all learning paths.
+
+**Response 200**
+```json
+{
+  "paths": [
+    {
+      "id": 1,
+      "title": "AI Engineer Roadmap",
+      "description": "...",
+      "course_ids": [1, 3, 7, 12],
+      "total_hours": 42.0,
+      "difficulty": "intermediate"
+    }
+  ]
+}
+```
+
+---
+
+### GET `/api/kb`
+
+Returns all knowledge base articles.
+
+**Response 200**
+```json
+{
+  "articles": [
+    {
+      "id": 1,
+      "title": "Getting Started with MCP",
+      "content": "...",
+      "category": "documentation",
+      "source": "internal"
+    }
+  ]
+}
+```
+
+---
+
+## Agent Internal API
+
+The Agent service (**:8082**) is an internal service not exposed outside the Docker network. The backend proxies `/api/chat` to it. Documented here for development/debugging.
+
+### GET `http://localhost:8082/health`
+
+```json
+{ "status": "ok", "service": "agent" }
+```
+
+### POST `http://localhost:8082/chat`
+
+```json
+// Request
+{ "query": "...", "user_id": 1, "username": "student" }
+
+// Response
+{ "answer": "...", "intent": "course_search" }
+```
+
+---
+
+## Auth Server Internal API
+
+The Auth Server (**:8081**) is also internal. The backend proxies login to it, and can call verify for token introspection.
+
+### POST `http://localhost:8081/auth/login`
+
+Same request/response as `/api/auth/login` above.
+
+### POST `http://localhost:8081/auth/verify`
+
+```json
+// Request
+{ "token": "eyJ..." }
+
+// Response 200
+{ "valid": true, "user_id": 1, "username": "student", "role": "student" }
+
+// Response 401
+{ "valid": false, "error": "invalid token: ..." }
+```
+
+---
+
+## Error Codes Summary
+
+| Code | Meaning | Typical cause |
+|------|---------|---------------|
+| 400 | Bad Request | Missing required fields |
+| 401 | Unauthorized | Missing/invalid/expired JWT, wrong password |
+| 404 | Not Found | Course ID doesn't exist |
+| 500 | Internal Server Error | Agent/DB error |
+| 502 | Bad Gateway | Auth service or agent unreachable |
+
+</script>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    themeVariables: {
+      background: '#1c2230',
+      primaryColor: '#21262d',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#30363d',
+      lineColor: '#8b949e',
+      secondaryColor: '#161b22',
+      tertiaryColor: '#0d1117',
+      edgeLabelBackground: '#1c2230',
+      clusterBkg: '#161b22',
+      titleColor: '#e6edf3',
+      nodeBorder: '#30363d',
+      mainBkg: '#21262d',
+    }
+  });
+
+  // Custom marked renderer: wrap mermaid fences in a div instead of <pre><code>
+  const renderer = new marked.Renderer();
+  const origCode = renderer.code.bind(renderer);
+  renderer.code = function(token) {
+    // marked v12 passes token object with .lang and .text
+    const lang = (token.lang || '').trim();
+    const text = token.text || token;
+    if (lang === 'mermaid') {
+      return '<div class="mermaid-wrapper"><div class="mermaid">' + text + '</div></div>';
+    }
+    return origCode(token);
+  };
+
+  marked.setOptions({ renderer, gfm: true, breaks: false });
+
+  const rawMd = document.getElementById('md-source').textContent;
+  document.getElementById('content').innerHTML = marked.parse(rawMd);
+
+  // Run mermaid on any injected diagrams
+  const nodes = Array.from(document.querySelectorAll('.mermaid'));
+  if (nodes.length) mermaid.run({ nodes });
+</script>
+</body>
+</html>

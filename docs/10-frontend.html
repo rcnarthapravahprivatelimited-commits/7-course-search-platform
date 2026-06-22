@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontend Architecture — Workshop 7</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2230;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #f78166;
+      --accent4: #d2a8ff;
+      --tag-bg: #21262d;
+      --code-bg: #161b22;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    header a:hover { color: var(--accent); }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .file-badge {
+      margin-left: auto;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+    /* ── Markdown typography ── */
+    #content h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin: 2rem 0 1.25rem;
+    }
+    #content h1:first-child { margin-top: 0; }
+    #content h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.3rem;
+      margin: 2.5rem 0 1rem;
+    }
+    #content h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent4);
+      margin: 2rem 0 0.75rem;
+    }
+    #content h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 1.5rem 0 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    #content p {
+      margin: 0.75rem 0;
+      color: var(--text);
+    }
+    #content a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    #content a:hover { text-decoration: underline; }
+    #content strong { color: var(--text); font-weight: 600; }
+    #content em { color: var(--muted); font-style: italic; }
+    #content ul, #content ol {
+      margin: 0.75rem 0 0.75rem 1.5rem;
+    }
+    #content li { margin: 0.3rem 0; }
+    #content li > p { margin: 0.2rem 0; }
+    #content blockquote {
+      border-left: 3px solid var(--accent);
+      background: var(--tag-bg);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 4px 4px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    #content blockquote p { margin: 0; color: var(--muted); }
+    #content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    /* ── Code ── */
+    #content code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.82em;
+      color: var(--accent3);
+    }
+    #content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      position: relative;
+    }
+    #content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    /* ── Tables ── */
+    #content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #content thead th {
+      text-align: left;
+      padding: 0.65rem 1rem;
+      background: var(--tag-bg);
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+    #content tbody td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+    #content tbody tr:last-child td { border-bottom: none; }
+    #content tbody tr:hover td { background: var(--surface2); }
+    /* ── Mermaid ── */
+    .mermaid-wrapper {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid { max-width: 100%; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="workshop7-diagrams.html">&#8592; Back to Diagrams</a>
+  <h1>Frontend Architecture</h1>
+  <span class="file-badge">10-frontend.md</span>
+</header>
+
+<main>
+  <div id="content"></div>
+</main>
+
+<script id="md-source" type="text/plain">
+# Frontend Architecture
+
+React 18 SPA built with Vite, served by nginx in Docker.  
+Source: `frontend/src/`
+
+---
+
+## Component Tree
+
+```
+App.jsx  (AuthContext provider + BrowserRouter)
+│
+├── /login ──────────────────────────── Login.jsx
+│
+└── /* (PrivateRoute — requires token)
+       │
+       ├── Navbar.jsx  (top nav: links + logout)
+       │
+       └── <main>
+             ├── /         ──────────── Chat.jsx
+             ├── /courses  ──────────── Courses.jsx
+             └── /paths    ──────────── LearningPaths.jsx
+```
+
+---
+
+## State Management
+
+### Auth State (`App.jsx`)
+
+State is held in `App` component and shared via `AuthContext`.
+
+```jsx
+export const AuthContext = createContext(null)
+export function useAuth() { return useContext(AuthContext) }
+```
+
+**Context shape:**
+| Property | Type | Description |
+|----------|------|-------------|
+| `token` | string \| null | JWT from localStorage |
+| `user` | `{username, role}` \| null | Parsed user object |
+| `login(token, user)` | function | Sets state + localStorage |
+| `logout()` | function | Clears state + localStorage |
+
+**Persistence:** Both `token` and `user` are initialised from `localStorage` on first render:
+```js
+const [token, setToken] = useState(() => localStorage.getItem('token'))
+const [user, setUser] = useState(() => {
+  const u = localStorage.getItem('user')
+  return u ? JSON.parse(u) : null
+})
+```
+
+### Route Protection
+
+`PrivateRoute` wraps all authenticated routes:
+```jsx
+function PrivateRoute({ children }) {
+  const { token } = useAuth()
+  return token ? children : <Navigate to="/login" replace />
+}
+```
+
+Unauthenticated visits to any route (including `/`) redirect to `/login`. After login, the user is sent to `/` (Chat page).
+
+---
+
+## Component Details
+
+### `Login.jsx`
+
+- Form with `username` and `password` fields
+- Calls `authAPI.login(username, password)` (plain axios, no interceptor)
+- On success: calls `auth.login(token, {username, role})` then `navigate('/')`
+- On failure: displays error message from response body
+
+### `Chat.jsx`
+
+- Input field + submit button
+- Maintains a local `messages` array (not persisted between page refreshes)
+- Calls `chatAPI.send(query)` → displays `response.data.answer`
+- Shows `intent` badge (`course_search` / `learning_path`)
+- Loading spinner while waiting for agent response
+
+### `Courses.jsx`
+
+- On mount: calls `coursesAPI.list()` → displays course cards
+- Each card shows: title, difficulty badge, duration, instructor, category, tags
+- Click a card: calls `coursesAPI.get(id)` → shows expanded detail panel
+- Tags rendered as chips
+
+### `LearningPaths.jsx`
+
+- On mount: calls `pathsAPI.list()`
+- Shows path cards with: title, description, difficulty, total_hours, number of courses
+- Expandable course list within each path
+
+### `Navbar.jsx`
+
+- Links: **Chat** (`/`), **Courses** (`/courses`), **Learning Paths** (`/paths`)
+- Shows logged-in `username` and `role`
+- Logout button → calls `auth.logout()` → redirect to `/login`
+
+---
+
+## API Integration (`frontend/src/services/api.js`)
+
+### Axios Instance
+
+```js
+const api = axios.create({ baseURL: '/api' })
+```
+
+All API calls use relative paths — no hardcoded hostname. nginx handles routing.
+
+### Request Interceptor (attach JWT)
+
+```js
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+```
+
+### Response Interceptor (handle 401)
+
+```js
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err.response?.status === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.location.href = '/login'
+    }
+    return Promise.reject(err)
+  }
+)
+```
+
+On any 401 response (expired or invalid token), the user is immediately redirected to `/login` and local storage is cleared.
+
+> **Note:** `authAPI.login()` uses plain `axios` (not the intercepted instance) to avoid a redirect loop on failed login.
+
+### API methods
+
+| Export | Method | Endpoint | Notes |
+|--------|--------|----------|-------|
+| `authAPI.login(u, p)` | POST | `/api/auth/login` | Unintercepted |
+| `chatAPI.send(query)` | POST | `/api/chat` | Adds user from interceptor |
+| `coursesAPI.list()` | GET | `/api/courses` | |
+| `coursesAPI.get(id)` | GET | `/api/courses/:id` | |
+| `pathsAPI.list()` | GET | `/api/learning-paths` | |
+| `kbAPI.list()` | GET | `/api/kb` | Not yet shown in UI |
+
+---
+
+## nginx Configuration
+
+Source: `frontend/nginx.conf`
+
+```nginx
+location /api/ {
+    proxy_pass http://backend:8083;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+}
+
+location / {
+    root /usr/share/nginx/html;
+    try_files $uri $uri/ /index.html;   # SPA fallback
+}
+```
+
+All `/api/*` traffic is proxied to the backend service. Everything else serves the React bundle, with SPA fallback for client-side routing.
+
+---
+
+## Development
+
+### Hot reload (local dev)
+
+```bash
+cd frontend
+npm install
+npm run dev          # Vite dev server on http://localhost:5173
+```
+
+Vite's `vite.config.js` proxies `/api` to `http://localhost:8083` for local development:
+```js
+server: {
+  proxy: {
+    '/api': 'http://localhost:8083'
+  }
+}
+```
+
+### Rebuild frontend in Docker
+
+```bash
+make restart-frontend
+# or
+docker compose up --build -d frontend
+```
+
+### Add a new page
+
+1. Create `frontend/src/components/MyPage.jsx`
+2. Add a route in `App.jsx`: `<Route path="/mypage" element={<MyPage />} />`
+3. Add a link in `Navbar.jsx`
+4. Export an API helper in `services/api.js` if needed
+
+</script>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    themeVariables: {
+      background: '#1c2230',
+      primaryColor: '#21262d',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#30363d',
+      lineColor: '#8b949e',
+      secondaryColor: '#161b22',
+      tertiaryColor: '#0d1117',
+      edgeLabelBackground: '#1c2230',
+      clusterBkg: '#161b22',
+      titleColor: '#e6edf3',
+      nodeBorder: '#30363d',
+      mainBkg: '#21262d',
+    }
+  });
+
+  // Custom marked renderer: wrap mermaid fences in a div instead of <pre><code>
+  const renderer = new marked.Renderer();
+  const origCode = renderer.code.bind(renderer);
+  renderer.code = function(token) {
+    // marked v12 passes token object with .lang and .text
+    const lang = (token.lang || '').trim();
+    const text = token.text || token;
+    if (lang === 'mermaid') {
+      return '<div class="mermaid-wrapper"><div class="mermaid">' + text + '</div></div>';
+    }
+    return origCode(token);
+  };
+
+  marked.setOptions({ renderer, gfm: true, breaks: false });
+
+  const rawMd = document.getElementById('md-source').textContent;
+  document.getElementById('content').innerHTML = marked.parse(rawMd);
+
+  // Run mermaid on any injected diagrams
+  const nodes = Array.from(document.querySelectorAll('.mermaid'));
+  if (nodes.length) mermaid.run({ nodes });
+</script>
+</body>
+</html>

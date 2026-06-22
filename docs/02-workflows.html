@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Diagrams — Workshop 7</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2230;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #f78166;
+      --accent4: #d2a8ff;
+      --tag-bg: #21262d;
+      --code-bg: #161b22;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    header a:hover { color: var(--accent); }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .file-badge {
+      margin-left: auto;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+    /* ── Markdown typography ── */
+    #content h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin: 2rem 0 1.25rem;
+    }
+    #content h1:first-child { margin-top: 0; }
+    #content h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.3rem;
+      margin: 2.5rem 0 1rem;
+    }
+    #content h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent4);
+      margin: 2rem 0 0.75rem;
+    }
+    #content h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 1.5rem 0 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    #content p {
+      margin: 0.75rem 0;
+      color: var(--text);
+    }
+    #content a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    #content a:hover { text-decoration: underline; }
+    #content strong { color: var(--text); font-weight: 600; }
+    #content em { color: var(--muted); font-style: italic; }
+    #content ul, #content ol {
+      margin: 0.75rem 0 0.75rem 1.5rem;
+    }
+    #content li { margin: 0.3rem 0; }
+    #content li > p { margin: 0.2rem 0; }
+    #content blockquote {
+      border-left: 3px solid var(--accent);
+      background: var(--tag-bg);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 4px 4px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    #content blockquote p { margin: 0; color: var(--muted); }
+    #content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    /* ── Code ── */
+    #content code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.82em;
+      color: var(--accent3);
+    }
+    #content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      position: relative;
+    }
+    #content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    /* ── Tables ── */
+    #content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #content thead th {
+      text-align: left;
+      padding: 0.65rem 1rem;
+      background: var(--tag-bg);
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+    #content tbody td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+    #content tbody tr:last-child td { border-bottom: none; }
+    #content tbody tr:hover td { background: var(--surface2); }
+    /* ── Mermaid ── */
+    .mermaid-wrapper {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid { max-width: 100%; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="workshop7-diagrams.html">&#8592; Back to Diagrams</a>
+  <h1>Workflow Diagrams</h1>
+  <span class="file-badge">02-workflows.md</span>
+</header>
+
+<main>
+  <div id="content"></div>
+</main>
+
+<script id="md-source" type="text/plain">
+# Workflow Diagrams
+
+Three key workflows: Authentication, Chat/ReAct loop, and Docker startup sequence.
+
+---
+
+## 1. Authentication Workflow
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant FE as React SPA
+    participant BE as Backend :8083
+    participant AS as Auth Server :8081
+    participant DB as PostgreSQL
+
+    Note over U,FE: Login
+    U->>FE: username + password → Sign In
+    FE->>BE: POST /api/auth/login { username, password }
+    BE->>AS: POST /auth/login { username, password }
+    AS->>DB: SELECT id, username, password_hash, role
+    DB-->>AS: user record
+
+    AS->>AS: bcrypt.CompareHashAndPassword()
+
+    alt valid credentials
+        AS->>AS: jwt.Sign(claims, HS256, secret, 24h)
+        AS-->>BE: { token, username, role, expires_in }
+        BE-->>FE: { token, username, role }
+        FE->>FE: localStorage.setItem("token", ...)
+        FE-->>U: Redirect → Chat page
+    else invalid credentials
+        AS-->>BE: 401 { error: "invalid credentials" }
+        BE-->>FE: 401
+        FE-->>U: Show error alert
+    end
+
+    Note over U,DB: Protected Request (POST /api/chat)
+    U->>FE: Submit chat query
+    FE->>BE: POST /api/chat + Authorization: Bearer eyJ...
+    BE->>BE: jwt.ParseWithClaims() — verify sig + expiry
+
+    alt token valid
+        BE->>BE: extract user claims → forward to Agent
+    else expired / invalid
+        BE-->>FE: 401 Unauthorized
+        FE->>FE: localStorage.clear() → /login
+    end
+```
+
+**Key points:**
+- Passwords hashed with bcrypt (cost 12) — never stored in plain text
+- JWT: HS256 algorithm, 24-hour expiry, shared secret between auth-server and backend
+- Token stored in `localStorage`; axios interceptor attaches it automatically
+- 401 response → automatic redirect to login page
+
+---
+
+## 2. Chat / ReAct Agent Workflow
+
+```mermaid
+flowchart TD
+    A([User types query in Chat UI]) --> B[React sends POST /api/chat + Bearer JWT]
+    B --> C{JWT valid?}
+    C -->|No| D[401 → Redirect /login]
+    C -->|Yes| E[Backend → POST /chat to Agent :8082]
+
+    E --> F[Orchestrator: detectIntent]
+    F -->|roadmap / path / career path| G[Learning Path Agent]
+    F -->|all other queries| H[Course Agent]
+
+    G & H --> I["messages[] = [system_prompt, user_msg]"]
+    I --> J{ReAct Loop\niteration ≤ 8}
+
+    J --> K["GPT-4o ChatCompletion\n+ 6 tool definitions"]
+    K --> L{finish_reason?}
+    L -->|stop — no tool calls| M["✅ Final Answer extracted"]
+    L -->|tool_calls| N[Dispatch each tool call]
+
+    N --> O{Tool selected by GPT}
+    O -->|search_course| P1["SQL: pg_trgm ILIKE + tags"]
+    O -->|search_learning_path| P2["SQL: pg_trgm ILIKE"]
+    O -->|search_db_kb| P3["SQL: pg_trgm ILIKE"]
+    O -->|search_file_kb| P4["WalkDir /data\ncount term matches\nreturn excerpt"]
+    O -->|search_rag| P5["1. Embed query\n2. pgvector cosine search\n3. GPT synthesis"]
+    O -->|search_graph_rag| P6["1. Embed query\n2. Seed courses\n3. Recursive CTE\n4. GPT synthesis"]
+
+    P1 & P2 & P3 & P4 & P5 & P6 --> Q["Tool result JSON appended\nas 'tool' role message"]
+    Q --> J
+
+    M --> R["{ answer, intent } → Backend"]
+    R --> S["Backend returns JSON to React"]
+    S --> T(["ReactMarkdown renders answer"])
+```
+
+**ReAct Loop Details:**
+| Iteration | Action |
+|-----------|--------|
+| 1 | GPT reasons about what tool to call |
+| 2–7 | Tool called → result appended → GPT reasons again |
+| 8 (max) | If not resolved, returns "max iterations" message |
+
+---
+
+## 3. Docker Compose Startup Sequence
+
+```mermaid
+sequenceDiagram
+    participant DC as docker compose
+    participant PG as postgres
+    participant ING as ingestion
+    participant AS as auth-server
+    participant MCP as mcp-server
+    participant AG as agent
+    participant BE as backend
+    participant FE as frontend
+
+    DC->>PG: start container
+    PG->>PG: init scripts 01_schema.sql + 02_seed_data.sql
+    PG-->>DC: pg_isready ✅ (healthcheck passes)
+
+    par parallel
+        DC->>ING: start (depends: postgres healthy)
+        DC->>AS: start (depends: postgres healthy)
+    end
+
+    ING->>PG: embed 20 courses + 10 KB + files
+    ING-->>DC: exit 0 ✅ (service_completed_successfully)
+
+    AS-->>DC: GET /health → 200 ✅
+
+    DC->>MCP: start (depends: ingestion completed)
+    MCP-->>DC: GET /health → 200 ✅
+
+    DC->>AG: start (depends: mcp-server healthy)
+    AG->>MCP: SSE connect → initialize → tools/list
+    MCP-->>AG: 6 tools registered
+    AG-->>DC: GET /health → 200 ✅
+
+    DC->>BE: start (depends: postgres + agent + auth-server healthy)
+    BE-->>DC: GET /health → 200 ✅
+
+    DC->>FE: start (depends: backend healthy)
+    FE-->>DC: nginx ready ✅
+
+    Note over DC,FE: 🚀 http://localhost:3000 is live
+```
+
+**Health check summary:**
+
+| Service | Health check command | Interval |
+|---------|---------------------|---------|
+| postgres | `pg_isready -U postgres -d course_search` | 10s |
+| auth-server | `wget -qO- http://localhost:8081/health` | 15s |
+| mcp-server | `wget -qO- http://localhost:8080/health` | 15s |
+| agent | `wget -qO- http://localhost:8082/health` | 15s |
+| backend | `wget -qO- http://localhost:8083/health` | 15s |
+
+</script>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    themeVariables: {
+      background: '#1c2230',
+      primaryColor: '#21262d',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#30363d',
+      lineColor: '#8b949e',
+      secondaryColor: '#161b22',
+      tertiaryColor: '#0d1117',
+      edgeLabelBackground: '#1c2230',
+      clusterBkg: '#161b22',
+      titleColor: '#e6edf3',
+      nodeBorder: '#30363d',
+      mainBkg: '#21262d',
+    }
+  });
+
+  // Custom marked renderer: wrap mermaid fences in a div instead of <pre><code>
+  const renderer = new marked.Renderer();
+  const origCode = renderer.code.bind(renderer);
+  renderer.code = function(token) {
+    // marked v12 passes token object with .lang and .text
+    const lang = (token.lang || '').trim();
+    const text = token.text || token;
+    if (lang === 'mermaid') {
+      return '<div class="mermaid-wrapper"><div class="mermaid">' + text + '</div></div>';
+    }
+    return origCode(token);
+  };
+
+  marked.setOptions({ renderer, gfm: true, breaks: false });
+
+  const rawMd = document.getElementById('md-source').textContent;
+  document.getElementById('content').innerHTML = marked.parse(rawMd);
+
+  // Run mermaid on any injected diagrams
+  const nodes = Array.from(document.querySelectorAll('.mermaid'));
+  if (nodes.length) mermaid.run({ nodes });
+</script>
+</body>
+</html>

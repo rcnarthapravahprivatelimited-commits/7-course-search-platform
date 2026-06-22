@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workshop 7 — Course Search Platform Diagrams</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2230;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #f78166;
+      --accent4: #d2a8ff;
+      --tag-bg: #21262d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    header .badge {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+    nav a {
+      display: block;
+      padding: 0.75rem 1.25rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    nav a:hover, nav a.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+    .section-header {
+      margin-bottom: 2rem;
+    }
+    .section-header h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .diagram-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .diagram-card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .diagram-card-header h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .diagram-card-header .tag {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1px 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .diagram-card-body {
+      padding: 1.5rem;
+      background: var(--surface2);
+      overflow-x: auto;
+    }
+    .diagram-card-body .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+    .note {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 1rem;
+      line-height: 1.6;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin-top: 1rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.6rem 1rem;
+      background: var(--tag-bg);
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.8em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:1.5rem">🎓</span>
+  <h1>Workshop 7 — Course Search Platform</h1>
+  <span class="badge">Architecture &amp; Data Flows</span>
+</header>
+
+<nav id="nav">
+  <a href="#architecture" class="active" onclick="showSection('architecture',this)">System Architecture</a>
+  <a href="#auth" onclick="showSection('auth',this)">Authentication</a>
+  <a href="#chat" onclick="showSection('chat',this)">Chat / ReAct Loop</a>
+  <a href="#ingestion" onclick="showSection('ingestion',this)">Ingestion Pipeline</a>
+  <a href="#rag" onclick="showSection('rag',this)">RAG Search</a>
+  <a href="#graph" onclick="showSection('graph',this)">Graph RAG</a>
+  <a href="#startup" onclick="showSection('startup',this)">Docker Startup</a>
+  <a href="#schema" onclick="showSection('schema',this)">DB Schema</a>
+  <a href="#docs" onclick="showSection('docs',this)">📚 All Docs</a>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════ ARCHITECTURE -->
+<div id="architecture" class="section active">
+  <div class="section-header">
+    <h2>System Architecture</h2>
+    <p>High-level view of all seven Docker services and how they communicate.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Service Map</h3>
+        <span class="tag">graph</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+graph TB
+    subgraph Browser["🌐 Browser"]
+        FE["React SPA\nVite + axios\n:3000 (nginx)"]
+    end
+    subgraph Services["🐳 Docker Services"]
+        BE["Backend\nGin HTTP API\n:8083"]
+        AS["Auth Server\nGin + bcrypt + JWT\n:8081"]
+        AG["AI Agent\nOrchestrator + ReAct\n:8082"]
+        MCP["MCP Server\nSSE transport\n:8080"]
+    end
+    subgraph Data["💾 Data Layer"]
+        PG[("PostgreSQL 16\n+ pgvector\n:5432")]
+        ING["Ingestion\n(one-shot)"]
+        AZ["Azure OpenAI\nGPT-4o\ntext-embedding-3-large"]
+    end
+
+    FE -- "POST /api/auth/login" --> BE
+    FE -- "POST /api/chat\nBearer JWT" --> BE
+    FE -- "GET /api/courses\nGET /api/paths" --> BE
+
+    BE -- "POST /auth/login\nPOST /auth/verify" --> AS
+    BE -- "POST /chat" --> AG
+    BE -- "SQL queries" --> PG
+
+    AS -- "SELECT users" --> PG
+
+    AG -- "SSE + JSON-RPC 2.0\ntools/call" --> MCP
+    AG -- "ChatCompletion\n+ function calling" --> AZ
+
+    MCP -- "SQL search" --> PG
+    MCP -- "EmbedOne + ChatCompletion" --> AZ
+
+    ING -- "INSERT embeddings" --> PG
+    ING -- "CreateEmbeddings" --> AZ
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Service Responsibilities</h3>
+        <span class="tag">reference</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>Service</th><th>Port</th><th>Responsibility</th></tr>
+          <tr><td><code>postgres</code></td><td>5432</td><td>Stores courses, KB articles, pgvector embeddings, users, graph nodes/edges</td></tr>
+          <tr><td><code>ingestion</code></td><td>—</td><td>One-shot: chunk → embed → store in pgvector. Runs independently.</td></tr>
+          <tr><td><code>auth-server</code></td><td>8081</td><td>bcrypt password verification, HS256 JWT issuance</td></tr>
+          <tr><td><code>mcp-server</code></td><td>8080</td><td>MCP SSE server exposing 6 search tools</td></tr>
+          <tr><td><code>agent</code></td><td>8082</td><td>ReAct loop — GPT-4o + MCP tool dispatch + intent routing</td></tr>
+          <tr><td><code>backend</code></td><td>8083</td><td>REST API gateway — auth proxy, chat proxy, course/path endpoints</td></tr>
+          <tr><td><code>frontend</code></td><td>3000</td><td>React SPA served via nginx with <code>/api/*</code> proxy</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>MCP Tools</h3>
+        <span class="tag">reference</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>Tool</th><th>Method</th><th>Description</th></tr>
+          <tr><td><code>search_course</code></td><td>SQL <code>pg_trgm</code></td><td>Keyword search on courses (title, description, tags)</td></tr>
+          <tr><td><code>search_learning_path</code></td><td>SQL <code>pg_trgm</code></td><td>Keyword search on learning paths</td></tr>
+          <tr><td><code>search_db_kb</code></td><td>SQL <code>pg_trgm</code></td><td>Keyword search on knowledge base articles</td></tr>
+          <tr><td><code>search_file_kb</code></td><td>File scan</td><td>Walks <code>/data</code> directory, returns matching excerpts</td></tr>
+          <tr><td><code>search_rag</code></td><td>Embed → cosine → GPT</td><td>Semantic search across all indexed content with synthesis</td></tr>
+          <tr><td><code>search_graph_rag</code></td><td>Embed → CTE → GPT</td><td>Graph-augmented RAG using recursive CTE traversal</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ AUTH -->
+<div id="auth" class="section">
+  <div class="section-header">
+    <h2>Authentication Workflow</h2>
+    <p>JWT-based auth: login issues an HS256 token, backend verifies it on every protected request.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Login &amp; JWT Verification</h3>
+        <span class="tag">sequence</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant FE as React SPA
+    participant BE as Backend :8083
+    participant AS as Auth Server :8081
+    participant DB as PostgreSQL
+
+    Note over U,FE: Login
+    U->>FE: username + password
+    FE->>BE: POST /api/auth/login
+    BE->>AS: POST /auth/login
+    AS->>DB: SELECT id, username, password_hash, role
+    DB-->>AS: user record
+    AS->>AS: bcrypt.CompareHashAndPassword()
+
+    alt valid credentials
+        AS->>AS: jwt.Sign(claims, HS256, secret, 24h)
+        AS-->>BE: 200 token + username + role
+        BE-->>FE: 200 token + username + role
+        FE->>FE: localStorage.setItem("token", ...)
+        FE-->>U: Redirect to Chat page
+    else invalid credentials
+        AS-->>BE: 401 invalid credentials
+        BE-->>FE: 401
+        FE-->>U: Show error
+    end
+
+    Note over U,DB: Protected Request
+    U->>FE: Submit chat query
+    FE->>BE: POST /api/chat + Authorization: Bearer eyJ...
+    BE->>BE: jwt.ParseWithClaims() — verify sig + expiry
+    alt token valid
+        BE->>BE: Extract user claims
+    else expired / invalid
+        BE-->>FE: 401 Unauthorized
+        FE->>FE: localStorage.clear() → /login
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    ⚡ Passwords hashed with <strong>bcrypt cost=10</strong>. Tokens use <strong>HS256</strong>, 24-hour expiry.
+    Agent and MCP server are never exposed to the public network — only reachable via the internal <code>csp_net</code> Docker bridge.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ CHAT / REACT -->
+<div id="chat" class="section">
+  <div class="section-header">
+    <h2>Chat / ReAct Agent Loop</h2>
+    <p>The Orchestrator detects intent and routes to the appropriate ReAct agent. GPT-4o reasons through tool calls until it produces a final answer.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>ReAct Loop Flowchart</h3>
+        <span class="tag">flowchart</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+flowchart TD
+    A([User types query]) --> B[React POST /api/chat + Bearer JWT]
+    B --> C{JWT valid?}
+    C -->|No| D[401 → Redirect /login]
+    C -->|Yes| E[Backend → POST /chat to Agent :8082]
+
+    E --> F[Orchestrator detectIntent]
+    F -->|roadmap / path / career| G[Learning Path Agent]
+    F -->|all other queries| H[Course Agent]
+
+    G & H --> I["Build messages[]:\nsystem_prompt + user_msg"]
+    I --> J{"ReAct Loop\nmax 8 iterations"}
+
+    J --> K["GPT-4o ChatCompletion\n+ 6 tool definitions"]
+    K --> L{finish_reason?}
+    L -->|stop — no tool calls| M["✅ Final Answer"]
+    L -->|tool_calls| N[Dispatch tool call]
+
+    N --> O{Tool selected}
+    O -->|search_course| P1["SQL pg_trgm ILIKE + tags"]
+    O -->|search_learning_path| P2["SQL pg_trgm ILIKE"]
+    O -->|search_db_kb| P3["SQL pg_trgm ILIKE"]
+    O -->|search_file_kb| P4["WalkDir /data\nmatch terms\nreturn excerpt"]
+    O -->|search_rag| P5["Embed → cosine search\n→ GPT synthesis"]
+    O -->|search_graph_rag| P6["Embed → seed nodes\n→ recursive CTE\n→ GPT synthesis"]
+
+    P1 & P2 & P3 & P4 & P5 & P6 --> Q["Append tool result\nas 'tool' role message"]
+    Q --> J
+
+    M --> R["Return answer + intent to Backend"]
+    R --> S["Backend JSON response to React"]
+    S --> T(["ReactMarkdown renders answer"])
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    The ReAct loop runs for a maximum of <strong>8 iterations</strong>. Each tool call appends a <code>tool</code>-role message so GPT-4o can reason about the result and decide whether to call another tool or return its final answer.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ INGESTION -->
+<div id="ingestion" class="section">
+  <div class="section-header">
+    <h2>Ingestion Pipeline</h2>
+    <p>A producer-consumer Go pipeline that chunks documents, generates embeddings via Azure OpenAI, and stores them as pgvector vectors.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Producer → Chunker → Embedder → Storage</h3>
+        <span class="tag">flowchart</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+flowchart TD
+    subgraph Producers["Stage 1 — Producers (3 goroutines)"]
+        S1["produceCourses\nSELECT * FROM courses"]
+        S2["produceKBArticles\nSELECT * FROM knowledge_base"]
+        S3["produceFiles\nWalkDir /data *.md *.txt"]
+    end
+
+    CH1["chan Document (buffer 100)"]
+
+    subgraph Chunker["Stage 2 — Chunker"]
+        CK["chunkText(content, 2048, 200)\nbreak at paragraph / sentence\n→ Chunk{Doc, ChunkIndex, Content}"]
+    end
+
+    CH2["chan Chunk (buffer 500)"]
+
+    subgraph Embedder["Stage 3 — Embedder (batched)"]
+        EM["batch = 10 chunks\n→ Azure CreateEmbeddings\nmodel: text-embedding-3-large\nretry x3 exponential backoff\n→ EmbeddedChunk{Chunk, vector}"]
+    end
+
+    CH3["chan EmbeddedChunk (buffer 200)"]
+
+    subgraph Storage["Stage 4 — Storage (main goroutine)"]
+        ST["course → UpsertCourseEmbedding\nkb     → UpsertKBEmbedding\nfile   → UpsertFileEmbedding\nON CONFLICT DO NOTHING"]
+    end
+
+    AZ["Azure OpenAI\ntext-embedding-3-large"]
+    PG[("PostgreSQL\ncourse_embeddings\nkb_embeddings\nfile_embeddings")]
+    LOG["LogIngestionRun()\ningestion_runs table"]
+
+    S1 & S2 & S3 --> CH1 --> CK --> CH2 --> EM --> CH3 --> ST
+    EM <--> AZ
+    ST --> PG
+    ST --> LOG
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Pipeline Config</h3>
+        <span class="tag">reference</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>Variable</th><th>Default</th><th>Purpose</th></tr>
+          <tr><td><code>CHUNK_SIZE</code></td><td>2048</td><td>Max characters per chunk</td></tr>
+          <tr><td><code>CHUNK_OVERLAP</code></td><td>200</td><td>Character overlap between chunks</td></tr>
+          <tr><td><code>EMBEDDING_BATCH_SIZE</code></td><td>10</td><td>Chunks per Azure API call</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ RAG -->
+<div id="rag" class="section">
+  <div class="section-header">
+    <h2>RAG Search Data Flow</h2>
+    <p><code>search_rag</code> — embed query → cosine similarity search → GPT-4o synthesis from retrieved chunks.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>search_rag Sequence</h3>
+        <span class="tag">sequence</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant AG as Agent (ReAct)
+    participant MCP as MCP Server
+    participant AZ as Azure OpenAI
+    participant PG as PostgreSQL
+
+    U->>AG: "How does tool calling work in MCP?"
+    AG->>AZ: ChatCompletion + tool: search_rag
+    AZ-->>AG: tool_call: search_rag(query, source=all, top_k=5)
+
+    AG->>MCP: tools/call search_rag
+
+    Note over MCP: Step 1 — Embed query
+    MCP->>AZ: CreateEmbeddings([query])
+    AZ-->>MCP: query_vector [1536 float32]
+
+    Note over MCP: Step 2 — Vector search
+    MCP->>PG: SELECT content, source, 1-(embedding<=>$v) AS score\nFROM course_embeddings\nUNION ALL kb_embeddings\nUNION ALL file_embeddings\nORDER BY score DESC LIMIT 5
+    PG-->>MCP: top-5 chunks + scores
+
+    Note over MCP: Step 3 — GPT synthesis
+    MCP->>AZ: ChatCompletion(system + chunks + query)
+    AZ-->>MCP: synthesised answer
+
+    MCP-->>AG: tool result: answer + sources
+    AG->>AZ: ChatCompletion (with tool result)
+    AZ-->>AG: final answer (finish_reason=stop)
+    AG-->>U: answer
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    Embeddings are stored as <strong>1536-dimensional vectors</strong> (text-embedding-3-large) with HNSW indexes (<code>m=16, ef_construction=64</code>) for fast approximate nearest-neighbour search.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ GRAPH RAG -->
+<div id="graph" class="section">
+  <div class="section-header">
+    <h2>Graph RAG Data Flow</h2>
+    <p><code>search_graph_rag</code> — embed query → find seed course nodes → recursive CTE graph traversal → GPT-4o synthesis.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>search_graph_rag Sequence</h3>
+        <span class="tag">sequence</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant AG as Agent
+    participant MCP as MCP Server
+    participant AZ as Azure OpenAI
+    participant PG as PostgreSQL
+
+    U->>AG: "What should I learn after Python basics?"
+    AG->>AZ: ChatCompletion + tool: search_graph_rag
+    AZ-->>AG: tool_call: search_graph_rag(query, top_k=3, max_depth=2)
+
+    AG->>MCP: tools/call search_graph_rag
+
+    Note over MCP: Step 1 — Embed query
+    MCP->>AZ: CreateEmbeddings([query])
+    AZ-->>MCP: query_vector [1536 float32]
+
+    Note over MCP: Step 2 — Seed nodes (vector search)
+    MCP->>PG: cosine search on course_embeddings → seed_ids
+    PG-->>MCP: [course_id_A, course_id_B, course_id_C]
+
+    Note over MCP: Step 3 — Recursive CTE traversal
+    MCP->>PG: WITH RECURSIVE graph AS (\n  SELECT course_nodes WHERE id IN seeds\n  UNION ALL\n  SELECT n FROM course_nodes n\n  JOIN course_edges e ON e.from_node=graph.id\n  WHERE depth < max_depth\n)\nSELECT * FROM graph ORDER BY depth
+    PG-->>MCP: expanded node set with relation labels
+
+    Note over MCP: Step 4 — GPT synthesis
+    MCP->>AZ: ChatCompletion(nodes_as_context + query)
+    AZ-->>MCP: structured learning path recommendation
+
+    MCP-->>AG: answer + graph_nodes
+    AG-->>U: graph-augmented recommendation
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Graph Schema</h3>
+        <span class="tag">reference</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>Table</th><th>Key Columns</th><th>Purpose</th></tr>
+          <tr><td><code>course_nodes</code></td><td>id, course_id, title, description</td><td>One node per course</td></tr>
+          <tr><td><code>course_edges</code></td><td>from_node, to_node, relation, weight</td><td>Directed edges between courses</td></tr>
+        </table>
+        <br/>
+        <table>
+          <tr><th>Relation type</th><th>Meaning</th></tr>
+          <tr><td><code>prerequisite</code></td><td>A must be completed before B</td></tr>
+          <tr><td><code>next_step</code></td><td>B is the natural progression from A</td></tr>
+          <tr><td><code>related</code></td><td>A and B cover related topics</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ STARTUP -->
+<div id="startup" class="section">
+  <div class="section-header">
+    <h2>Docker Compose Startup Sequence</h2>
+    <p>Service dependency order and healthcheck chain from <code>docker compose up</code>.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Container Boot Sequence</h3>
+        <span class="tag">sequence</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+sequenceDiagram
+    participant DC as docker compose
+    participant PG as postgres
+    participant ING as ingestion
+    participant AS as auth-server
+    participant MCP as mcp-server
+    participant AG as agent
+    participant BE as backend
+    participant FE as frontend
+
+    DC->>PG: start container
+    PG->>PG: init 01_schema.sql + 02_seed_data.sql
+    PG-->>DC: pg_isready ✅
+
+    par parallel start
+        DC->>ING: start (depends: postgres healthy)
+        DC->>AS: start (depends: postgres healthy)
+        DC->>MCP: start (depends: postgres healthy)
+    end
+
+    ING->>PG: chunk + embed + upsert vectors
+    AS-->>DC: GET /health → 200 ✅
+    MCP-->>DC: GET /health sidecar :8180 → 200 ✅
+
+    DC->>AG: start (depends: mcp-server healthy)
+    AG->>MCP: SSE connect → initialize → tools/list
+    MCP-->>AG: 6 tools registered
+    AG-->>DC: GET /health → 200 ✅
+
+    DC->>BE: start (depends: postgres + agent + auth-server healthy)
+    BE-->>DC: GET /health → 200 ✅
+
+    DC->>FE: start (depends: backend healthy)
+    FE-->>DC: nginx ready ✅
+
+    Note over DC,FE: 🚀 http://localhost:3000 is live
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Healthcheck Summary</h3>
+        <span class="tag">reference</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>Service</th><th>Healthcheck</th><th>Interval</th></tr>
+          <tr><td><code>postgres</code></td><td><code>pg_isready -U postgres -d course_search</code></td><td>10s</td></tr>
+          <tr><td><code>auth-server</code></td><td><code>wget -qO- http://localhost:8081/health</code></td><td>15s</td></tr>
+          <tr><td><code>mcp-server</code></td><td><code>wget -qO- http://localhost:8180/health</code> (sidecar)</td><td>15s</td></tr>
+          <tr><td><code>agent</code></td><td><code>wget -qO- http://localhost:8082/health</code></td><td>15s</td></tr>
+          <tr><td><code>backend</code></td><td><code>wget -qO- http://localhost:8083/health</code></td><td>15s</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ DB SCHEMA -->
+<div id="schema" class="section">
+  <div class="section-header">
+    <h2>Database Schema</h2>
+    <p>Entity-relationship diagram and index summary for the PostgreSQL database.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>ER Diagram</h3>
+        <span class="tag">erDiagram</span>
+      </div>
+      <div class="diagram-card-body">
+        <div class="mermaid">
+erDiagram
+    COURSES {
+        int id PK
+        string title
+        string description
+        string category
+        string difficulty
+        float durationHours
+        string instructor
+        string tags
+        string prerequisites
+    }
+    LEARNING_PATHS {
+        int id PK
+        string title
+        string description
+        string courseIds
+        float totalHours
+        string difficulty
+    }
+    KNOWLEDGE_BASE {
+        int id PK
+        string title
+        string content
+        string category
+        string source
+    }
+    USERS {
+        int id PK
+        string username
+        string passwordHash
+        string email
+        string role
+    }
+    COURSE_EMBEDDINGS {
+        int id PK
+        int courseId FK
+        string content
+        float embedding
+    }
+    KB_EMBEDDINGS {
+        int id PK
+        int kbId FK
+        int chunkIndex
+        string content
+        float embedding
+    }
+    FILE_EMBEDDINGS {
+        int id PK
+        string filePath
+        int chunkIndex
+        string content
+        float embedding
+    }
+    COURSE_NODES {
+        int id PK
+        int courseId FK
+        string title
+        string description
+    }
+    COURSE_EDGES {
+        int id PK
+        int fromNode FK
+        int toNode FK
+        string relation
+        float weight
+    }
+
+    COURSES ||--o{ COURSE_EMBEDDINGS : embeds
+    KNOWLEDGE_BASE ||--o{ KB_EMBEDDINGS : embeds
+    COURSES ||--|| COURSE_NODES : hasNode
+    COURSE_NODES ||--o{ COURSE_EDGES : linkedBy
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Vector Indexes</h3>
+        <span class="tag">reference</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>Table</th><th>Index Type</th><th>Params</th><th>Distance</th></tr>
+          <tr><td><code>course_embeddings</code></td><td>HNSW</td><td>m=16, ef=64</td><td>cosine</td></tr>
+          <tr><td><code>kb_embeddings</code></td><td>HNSW</td><td>m=16, ef=64</td><td>cosine</td></tr>
+          <tr><td><code>file_embeddings</code></td><td>HNSW</td><td>m=16, ef=64</td><td>cosine</td></tr>
+          <tr><td><code>courses.title</code></td><td>GIN (<code>pg_trgm</code>)</td><td>—</td><td>trigram similarity</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ DOCS INDEX -->
+<div id="docs" class="section">
+  <div class="section-header">
+    <h2>Documentation Index</h2>
+    <p>Complete reference documentation for the Course Search Platform. Open any <code>.md</code> file from the <code>docs/</code> directory.</p>
+  </div>
+  <div class="diagram-grid">
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Architecture &amp; Design</h3>
+        <span class="tag">docs</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>File</th><th>Description</th></tr>
+          <tr><td><a href="01-architecture.html" style="color:var(--accent)">01-architecture.html</a></td><td>System overview, tech stack, DB schema ER, MCP tools summary, security model overview</td></tr>
+          <tr><td><a href="02-workflows.html" style="color:var(--accent)">02-workflows.html</a></td><td>Auth sequence, ReAct loop flowchart, Docker startup sequence</td></tr>
+          <tr><td><a href="03-data-flows.html" style="color:var(--accent)">03-data-flows.html</a></td><td>Ingestion pipeline, RAG search sequence, Graph RAG traversal, Frontend→Backend API flow</td></tr>
+          <tr><td><a href="04-agent-design.html" style="color:var(--accent)">04-agent-design.html</a></td><td>Intent detection keywords, system prompts (verbatim), ReAct loop algorithm, extending agents</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>API &amp; Integration</h3>
+        <span class="tag">docs</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>File</th><th>Description</th></tr>
+          <tr><td><a href="05-api-reference.html" style="color:var(--accent)">05-api-reference.html</a></td><td>All REST endpoints — backend (7), agent (2), auth-server (3) — with request/response schemas and curl examples</td></tr>
+          <tr><td><a href="06-mcp-tools.html" style="color:var(--accent)">06-mcp-tools.html</a></td><td>All 6 MCP tools — parameters, response schemas, algorithm notes, tool selection guide</td></tr>
+          <tr><td><a href="10-frontend.html" style="color:var(--accent)">10-frontend.html</a></td><td>Component tree, AuthContext state, API interceptors, route protection, nginx proxy config</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Data &amp; Configuration</h3>
+        <span class="tag">docs</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>File</th><th>Description</th></tr>
+          <tr><td><a href="07-configuration.html" style="color:var(--accent)">07-configuration.html</a></td><td>All 22 environment variables — required vs optional, defaults, tuning guidance for chunk/batch params</td></tr>
+          <tr><td><a href="08-database.html" style="color:var(--accent)">08-database.html</a></td><td>All tables, columns, HNSW index params, pg_trgm usage, query patterns, volume management</td></tr>
+          <tr><td><a href="09-ingestion-pipeline.html" style="color:var(--accent)">09-ingestion-pipeline.html</a></td><td>Chunking algorithm, batching, retry logic, what gets embedded, adding new data sources</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Operations &amp; Development</h3>
+        <span class="tag">docs</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>File</th><th>Description</th></tr>
+          <tr><td><a href="11-security.html" style="color:var(--accent)">11-security.html</a></td><td>bcrypt, JWT design, CORS risks, transport security, production hardening checklist</td></tr>
+          <tr><td><a href="12-deployment.html" style="color:var(--accent)">12-deployment.html</a></td><td>Docker Compose reference, K8s migration notes, connection pooling, observability, horizontal scaling</td></tr>
+          <tr><td><a href="13-testing.html" style="color:var(--accent)">13-testing.html</a></td><td>Go unit tests, testcontainers integration tests, mocking patterns, frontend tests, smoke test scripts</td></tr>
+          <tr><td><a href="14-troubleshooting.html" style="color:var(--accent)">14-troubleshooting.html</a></td><td>Login 401 (truncated hash, missing users), ingestion OOM, JWT expiry, MCP not ready, pg init issues</td></tr>
+          <tr><td><a href="15-dev-workflow.html" style="color:var(--accent)">15-dev-workflow.html</a></td><td>Day-to-day commands, modifying prompts, adding MCP tools, adding intent detection, hot reload</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-card-header">
+        <h3>Quick Reference — Credentials &amp; URLs</h3>
+        <span class="tag">reference</span>
+      </div>
+      <div class="diagram-card-body">
+        <table>
+          <tr><th>Item</th><th>Value</th></tr>
+          <tr><td>App URL</td><td><a href="http://localhost:3000" style="color:var(--accent)" target="_blank">http://localhost:3000</a></td></tr>
+          <tr><td>Login (student)</td><td><code>student</code> / <code>admin123</code></td></tr>
+          <tr><td>Login (admin)</td><td><code>admin</code> / <code>admin123</code></td></tr>
+          <tr><td>Auth-server health</td><td><a href="http://localhost:8081/health" style="color:var(--accent)" target="_blank">http://localhost:8081/health</a></td></tr>
+          <tr><td>MCP health (sidecar)</td><td><a href="http://localhost:8180/health" style="color:var(--accent)" target="_blank">http://localhost:8180/health</a></td></tr>
+          <tr><td>Agent health</td><td><a href="http://localhost:8082/health" style="color:var(--accent)" target="_blank">http://localhost:8082/health</a></td></tr>
+          <tr><td>Backend health</td><td><a href="http://localhost:8083/health" style="color:var(--accent)" target="_blank">http://localhost:8083/health</a></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    themeVariables: {
+      background: '#1c2230',
+      primaryColor: '#21262d',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#30363d',
+      lineColor: '#8b949e',
+      secondaryColor: '#161b22',
+      tertiaryColor: '#0d1117',
+      edgeLabelBackground: '#1c2230',
+      clusterBkg: '#161b22',
+      titleColor: '#e6edf3',
+      nodeBorder: '#30363d',
+      mainBkg: '#21262d',
+    }
+  });
+
+  // Track which sections have already been rendered so we don't re-process them.
+  const rendered = new Set();
+
+  async function renderSection(id) {
+    if (rendered.has(id)) return;
+    rendered.add(id);
+    const nodes = Array.from(document.querySelectorAll('#' + id + ' .mermaid'));
+    if (nodes.length) await mermaid.run({ nodes });
+  }
+
+  function showSection(id, link) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    link.classList.add('active');
+    renderSection(id);
+  }
+
+  // Render only the default visible section on load.
+  document.addEventListener('DOMContentLoaded', function () {
+    renderSection('architecture');
+  });
+</script>
+</body>
+</html>

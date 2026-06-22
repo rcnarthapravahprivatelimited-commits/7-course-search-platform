@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Troubleshooting — Workshop 7</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2230;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #f78166;
+      --accent4: #d2a8ff;
+      --tag-bg: #21262d;
+      --code-bg: #161b22;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.15s;
+    }
+    header a:hover { color: var(--accent); }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .file-badge {
+      margin-left: auto;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+    /* ── Markdown typography ── */
+    #content h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin: 2rem 0 1.25rem;
+    }
+    #content h1:first-child { margin-top: 0; }
+    #content h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.3rem;
+      margin: 2.5rem 0 1rem;
+    }
+    #content h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent4);
+      margin: 2rem 0 0.75rem;
+    }
+    #content h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 1.5rem 0 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    #content p {
+      margin: 0.75rem 0;
+      color: var(--text);
+    }
+    #content a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    #content a:hover { text-decoration: underline; }
+    #content strong { color: var(--text); font-weight: 600; }
+    #content em { color: var(--muted); font-style: italic; }
+    #content ul, #content ol {
+      margin: 0.75rem 0 0.75rem 1.5rem;
+    }
+    #content li { margin: 0.3rem 0; }
+    #content li > p { margin: 0.2rem 0; }
+    #content blockquote {
+      border-left: 3px solid var(--accent);
+      background: var(--tag-bg);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 4px 4px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    #content blockquote p { margin: 0; color: var(--muted); }
+    #content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    /* ── Code ── */
+    #content code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.82em;
+      color: var(--accent3);
+    }
+    #content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      position: relative;
+    }
+    #content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    /* ── Tables ── */
+    #content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #content thead th {
+      text-align: left;
+      padding: 0.65rem 1rem;
+      background: var(--tag-bg);
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+    #content tbody td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+    #content tbody tr:last-child td { border-bottom: none; }
+    #content tbody tr:hover td { background: var(--surface2); }
+    /* ── Mermaid ── */
+    .mermaid-wrapper {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .mermaid { max-width: 100%; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="workshop7-diagrams.html">&#8592; Back to Diagrams</a>
+  <h1>Troubleshooting</h1>
+  <span class="file-badge">14-troubleshooting.md</span>
+</header>
+
+<main>
+  <div id="content"></div>
+</main>
+
+<script id="md-source" type="text/plain">
+# Troubleshooting
+
+---
+
+## Quick Diagnostics
+
+```bash
+# Check all container states
+docker compose ps
+
+# Health check all services
+for port in 8081 8082 8083 8180; do
+  result=$(curl -sf http://localhost:$port/health 2>&1)
+  echo "Port $port: $result"
+done
+
+# View logs for all services (last 50 lines each)
+docker compose logs --tail=50
+
+# View logs for a specific service
+docker compose logs -f agent
+```
+
+---
+
+## Common Problems
+
+### 1. Login returns 401 "invalid credentials"
+
+**Symptom:** `POST /api/auth/login` returns 401 even with correct password.
+
+**Cause A: PostgreSQL volume initialised before users were seeded**
+
+Check if users exist:
+```bash
+docker compose exec postgres psql -U postgres course_search \
+  -c "SELECT id, username, role, length(password_hash) FROM users;"
+```
+Expected: 2 rows with `length(password_hash) = 60`.
+
+Fix — insert users directly:
+```bash
+docker compose exec postgres psql -U postgres course_search -c "
+INSERT INTO users (username, password_hash, role) VALUES
+('admin',   '\$2b\$10\$d1X1IAADxA45dTfwIaeFOeJWl8HQWhvkR76S4LxVWOMdvwKipMpR2', 'admin'),
+('student', '\$2b\$10\$d1X1IAADxA45dTfwIaeFOeJWl8HQWhvkR76S4LxVWOMdvwKipMpR2', 'student')
+ON CONFLICT (username) DO NOTHING;"
+```
+
+**Cause B: Truncated bcrypt hash in schema (59 chars instead of 60)**
+
+If `length(password_hash) = 59`, the hash is truncated. Update it:
+```bash
+docker compose exec postgres psql -U postgres course_search -c "
+UPDATE users SET password_hash = '\$2b\$10\$d1X1IAADxA45dTfwIaeFOeJWl8HQWhvkR76S4LxVWOMdvwKipMpR2'
+WHERE username IN ('admin','student');"
+```
+
+---
+
+### 2. Ingestion exits with code 137 (OOM kill)
+
+**Symptom:** `docker compose ps` shows ingestion as `Exited (137)`.
+
+**Cause:** Docker killed the process due to memory pressure, OR `stop_grace_period` was too short (default 10s) causing the Azure OpenAI HTTP call to be killed mid-flight.
+
+**Fix A: Check docker-compose.yml has these settings:**
+```yaml
+ingestion:
+  stop_grace_period: 5m
+  deploy:
+    resources:
+      limits:
+        memory: 512M
+```
+
+**Fix B: The ingestion service should NOT be a dependency of mcp-server:**
+```yaml
+mcp-server:
+  depends_on:
+    postgres:
+      condition: service_healthy
+    # ingestion should NOT be listed here
+```
+
+**Fix C: Reduce batch size to lower peak memory:**
+```bash
+docker compose run --rm -e EMBEDDING_BATCH_SIZE=5 ingestion
+```
+
+---
+
+### 3. MCP server not ready / agent keeps retrying
+
+**Symptom:** Agent logs show `"create mcp client: dial tcp: connection refused"`.
+
+**Cause A: MCP server still starting up**
+
+The agent retries on startup. Wait 10–20 seconds after `docker compose up`.
+
+Check MCP health (sidecar on port 8180):
+```bash
+curl http://localhost:8180/health
+```
+
+**Cause B: MCP server crashed**
+
+```bash
+docker compose logs mcp-server
+```
+
+Common causes: missing `AZURE_OPENAI_ENDPOINT`, database not yet ready.
+
+---
+
+### 4. Chat returns empty or generic answer
+
+**Symptom:** Chat responds with "I don't have information about that" or similar.
+
+**Cause A: Ingestion hasn't completed yet**
+
+Check if embedding tables are populated:
+```bash
+docker compose exec postgres psql -U postgres course_search \
+  -c "SELECT 'course_embeddings' as t, COUNT(*) FROM course_embeddings
+      UNION ALL SELECT 'kb_embeddings', COUNT(*) FROM kb_embeddings
+      UNION ALL SELECT 'file_embeddings', COUNT(*) FROM file_embeddings;"
+```
+
+Wait for ingestion to finish, or re-run: `make ingest`
+
+**Cause B: Azure OpenAI deployment name mismatch**
+
+Verify your deployment names match what's in `.env` / `docker-compose.yml`:
+```bash
+curl -s http://localhost:3000/api/chat \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"query":"test"}' | jq .
+```
+
+If you see `model not found` in the agent logs, check `AZURE_OPENAI_CHAT_DEPLOYMENT`.
+
+---
+
+### 5. JWT expired mid-session
+
+**Symptom:** API calls start returning 401 after ~24 hours. Frontend redirects to login.
+
+**Cause:** JWT default expiry is 24 hours.
+
+**Fix:** Log in again. Token is refreshed on each login.
+
+To increase expiry for long workshops:
+```yaml
+# docker-compose.yml
+auth-server:
+  environment:
+    - JWT_EXPIRY_HOURS=72
+```
+
+Then restart: `docker compose restart auth-server`
+
+---
+
+### 6. PostgreSQL fails to start / init scripts not running
+
+**Symptom:** `docker compose ps` shows postgres unhealthy or restarting.
+
+**Cause A: Volume already initialised (init scripts only run once)**
+
+If you added tables/data to `init-db/` but the volume already exists, the new scripts won't run.
+
+Fix:
+```bash
+docker compose down -v   # WARNING: destroys all data
+docker compose up
+```
+
+**Cause B: SQL syntax error in init scripts**
+
+```bash
+docker compose logs postgres | grep ERROR
+```
+
+---
+
+### 7. Frontend shows blank page or 404
+
+**Symptom:** `http://localhost:3000` shows blank page or 404.
+
+**Cause A: nginx container not running**
+
+```bash
+docker compose ps frontend
+docker compose logs frontend
+```
+
+**Cause B: React build failed**
+
+```bash
+docker compose logs --no-color frontend | grep -i error
+```
+
+Rebuild:
+```bash
+docker compose up --build frontend
+```
+
+---
+
+### 8. `go mod tidy` fails with network error
+
+**Symptom:** `go: cannot find module...` during Docker build.
+
+**Fix:** Run tidy locally first and commit the updated `go.sum`:
+```bash
+go mod tidy
+git add go.mod go.sum
+git commit -m "chore: update go.sum"
+```
+
+---
+
+## Debug Tips
+
+### Inspect a running container
+
+```bash
+docker compose exec backend sh
+# Inside container:
+wget -O- http://localhost:8083/health
+```
+
+### Check PostgreSQL directly
+
+```bash
+docker compose exec postgres psql -U postgres course_search
+\dt          # list tables
+\d courses   # describe table
+```
+
+### Watch agent reasoning in real time
+
+```bash
+docker compose logs -f agent
+```
+
+The agent logs each ReAct iteration with tool name and result summary.
+
+### Force-rebuild a service without cache
+
+```bash
+docker compose build --no-cache agent
+docker compose up -d agent
+```
+
+</script>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    themeVariables: {
+      background: '#1c2230',
+      primaryColor: '#21262d',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#30363d',
+      lineColor: '#8b949e',
+      secondaryColor: '#161b22',
+      tertiaryColor: '#0d1117',
+      edgeLabelBackground: '#1c2230',
+      clusterBkg: '#161b22',
+      titleColor: '#e6edf3',
+      nodeBorder: '#30363d',
+      mainBkg: '#21262d',
+    }
+  });
+
+  // Custom marked renderer: wrap mermaid fences in a div instead of <pre><code>
+  const renderer = new marked.Renderer();
+  const origCode = renderer.code.bind(renderer);
+  renderer.code = function(token) {
+    // marked v12 passes token object with .lang and .text
+    const lang = (token.lang || '').trim();
+    const text = token.text || token;
+    if (lang === 'mermaid') {
+      return '<div class="mermaid-wrapper"><div class="mermaid">' + text + '</div></div>';
+    }
+    return origCode(token);
+  };
+
+  marked.setOptions({ renderer, gfm: true, breaks: false });
+
+  const rawMd = document.getElementById('md-source').textContent;
+  document.getElementById('content').innerHTML = marked.parse(rawMd);
+
+  // Run mermaid on any injected diagrams
+  const nodes = Array.from(document.querySelectorAll('.mermaid'));
+  if (nodes.length) mermaid.run({ nodes });
+</script>
+</body>
+</html>

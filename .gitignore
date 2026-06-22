@@ -1,0 +1,11 @@
+.env
+*.env
+.DS_Store
+vendor/
+*.log
+tmp/
+bin/
+dist/
+node_modules/
+frontend/build/
+frontend/dist/
